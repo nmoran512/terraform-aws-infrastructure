@@ -33,8 +33,8 @@ resource "aws_security_group" "instance" {
   name   = "terraform-example-instance"
   vpc_id = module.network.vpc_id
   ingress {
-    from_port   = var.server_port
-    to_port     = var.server_port
+    from_port   = 8080
+    to_port     = 8080
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
@@ -43,7 +43,7 @@ resource "aws_security_group" "instance" {
 resource "aws_launch_template" "example" {
   name_prefix   = "terraform-lab-"
   image_id      = data.aws_ami.ubuntu.id
-  instance_type = "t3.micro"
+  instance_type = var.instance_type
 }
 
 resource "aws_autoscaling_group" "terraform_autoscaling_group1" {
@@ -54,9 +54,9 @@ resource "aws_autoscaling_group" "terraform_autoscaling_group1" {
 
   vpc_zone_identifier = [aws_subnet.public1.id]
 
-  min_size         = 2
-  max_size         = 10
-  desired_capacity = 2
+  min_size         = var.min_size
+  max_size         = var.max_size
+  desired_capacity = var.min_size
 
   tag {
     key                 = "Name"
